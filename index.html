@@ -96,10 +96,12 @@
   @media (prefers-reduced-motion: reduce) { .huruf, .huruf i, .huruf.kereta i, .huruf.motor i, .trik, .denyut, #kombo.cap b, #kombo.gagal, #gelembung div, #gelembung div b, #tanya .pil, #tanya b, #panel .kotak, #panel p, #kabar small { animation: none !important; } }
 </style>
 <script type="importmap">{ "imports": { "three": "./three/build/three.module.min.js", "three/addons/": "./three/examples/jsm/" } }</script>
+<style>#sponsor { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(2*var(--u)); display: none; align-items: center; gap: calc(1.2*var(--u)); max-width: calc(46*var(--u)); padding: calc(1*var(--u)) calc(1.6*var(--u)); border-radius: calc(1.2*var(--u)); background: #fff; color: #151833; text-decoration: none; font-size: calc(1.7*var(--u)); line-height: 1.25; } #sponsor b { display: block; font-weight: 800; font-size: calc(2*var(--u)); } #sponsor img { height: calc(6*var(--u)); } #sponsor:focus-visible { outline: calc(.4*var(--u)) solid var(--emas); } #menu.buka ~ #sponsor, body:not(.adegan) #panel.buka ~ #sponsor { display: flex; }</style>
+<style>#menu.buka ~ #sponsor { left: calc(50% + 15.8*var(--u)); transform: none; bottom: calc(2.6*var(--u)); width: calc(22*var(--u)); padding: calc(.9*var(--u)) calc(1*var(--u)); justify-content: center; text-align: center; font-size: calc(1.25*var(--u)); text-wrap: balance; } .dialog #sponsor, #atur.buka ~ #sponsor { display: none !important; }</style>
 </head>
 <body>
 <div id="unduh" role="status" style="position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#123a9e;color:#ffd21f;font:800 28px/1.4 'Fira Sans Condensed',sans-serif;text-align:center"><div>Mamang Kesbor<br><span id="unduhN" style="color:#fff;font-size:20px">Mengunduh game 0%</span></div></div>
-<script>(() => { let n = 0; const o = new PerformanceObserver((l) => { for (const e of l.getEntries()) n += e.encodedBodySize || 0; const p = Math.min(99, Math.round(n / 13741034 * 100)), q = document.getElementById('unduhN'); if (q) q.textContent = p > 97 ? 'Menyiapkan level' : 'Mengunduh game ' + p + '%'; else o.disconnect(); }); o.observe({ type: 'resource', buffered: true }); })();</script>
+<script>(() => { let n = 0; const o = new PerformanceObserver((l) => { for (const e of l.getEntries()) n += e.encodedBodySize || 0; const p = Math.min(99, Math.round(n / 13741132 * 100)), q = document.getElementById('unduhN'); if (q) q.textContent = p > 97 ? 'Menyiapkan level' : 'Mengunduh game ' + p + '%'; else o.disconnect(); }); o.observe({ type: 'resource', buffered: true }); })();</script>
 
 <canvas id="c"></canvas>
 <div id="hud">
@@ -136,6 +138,7 @@
 <div class="layar buram" id="panel"><div class="kotak papan"><h2 id="pJudul"></h2><p id="pTeks"></p><p class="aksi" id="pAksi"></p></div></div>
 <div class="layar buram" id="atur" role="dialog" aria-label="Pengaturan"><div class="kotak papan"><h2>Pengaturan</h2><button class="pilih" id="a-musik"><span>Musik</span><b></b></button><button class="pilih" id="a-suara"><span>Semua suara</span><b></b></button><button class="pilih" id="a-ringan"><span>Gambar</span><b></b></button><button class="pilih" id="a-penuh"><span>Layar penuh</span><b></b></button><button id="aTutup">Selesai</button></div></div>
 <div id="suara">Klik layar sekali untuk menyalakan suara</div>
+<a id="sponsor" href="https://wa.me/6281212157582?text=Halo%20DST%20Studio%2C%20saya%20tertarik%20menjadi%20sponsor%20Mamang%20Kesbor." target="_blank" rel="noopener sponsored" onclick="window.hitung?.('klik')"><span><b>Merek Anda bisa tampil di sini</b>Sponsori game ini lewat DST Studio</span></a>
 <script src="./hitung.js" data-game="mamang-kesbor"></script>
 <script src="./qr.js"></script>
 <script src="./sambungan.js"></script>
