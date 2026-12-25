@@ -209,11 +209,18 @@ function bingkai(dt) {
 }
 
 // Ruang acak: hanya HP yang memindai QR di layar ini yang bisa mengendalikan.
-let ruang = sessionStorage.getItem('ruang'), ws, adaHp = false;
-if (!/^[a-z0-9]{10}$/.test(ruang || '')) { ruang = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); sessionStorage.setItem('ruang', ruang); }
+let ruang = sessionStorage.getItem('ruang-mamang-kesbor'), ws, adaHp = false;
+if (!/^[a-z0-9]{10}$/.test(ruang || '')) { ruang = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); sessionStorage.setItem('ruang-mamang-kesbor', ruang); }
 const kirim = (o) => { if (ws?.readyState === 1 && adaHp) ws.send(JSON.stringify(o)); }, getar = (g) => kirim({ getar: g }), nol = () => Object.assign(pad, { x: 0, y: 0, cx: 0, cy: 0, b: 0 });
-function tulisHp(server = true) { $('kartu').classList.toggle('ok', adaHp);  $('ajakan').textContent = 'Siapa namamu?'; $('terbaik').textContent = angka(terbaik()); }
-function sambung() { document.getElementById('unduh')?.remove(); } // versi publik: tanpa stik HP
+function tulisHp(server = true) { $('kartu').classList.toggle('ok', adaHp); $('hpStatus').textContent = adaHp ? 'Stik tersambung' : server ? 'Pindai dengan HP' : 'Server mati'; $('hpInfo').textContent = adaHp ? 'Isi nama, lalu tekan OLLIE' : server ? 'Arahkan kamera HP ke QR ini' : ''; $('ajakan').textContent = 'Siapa namamu?'; $('terbaik').textContent = angka(terbaik()); }
+function sambung() {
+  document.getElementById('unduh')?.remove(); ws = window.stikHp = new Sambungan('game', ruang); ws.onrelay = (ada) => $('kartu').classList.toggle('hp', ada || adaHp); ws.onopen = () => { $('qr').src = gambarQr(new URL('stik.html?r=' + ruang, location.href).href.replace(/\?uji$/, '')); tulisHp(); };
+  ws.onmessage = (e) => { const m = JSON.parse(e.data);
+    if ('nama' in m) { if (state === 'menu') { isiNama(m.nama, true); if (m.mulai) baru(); } return; }
+    if ('pad' in m) { const dulu = adaHp; adaHp = !!m.pad; nol(); tulisHp(); if (dulu && !adaHp) jeda('Stik HP terputus. Buka lagi halamannya di HP.'); if (adaHp && !dulu) { suara.bunyi('titik'); kirim({ info: state === 'menu' ? 'OLLIE untuk mulai' : 'Tersambung', menu: state === 'menu' ? 1 : 0, nama }); } } else for (const k of ['x', 'y', 'cx', 'cy']) pad[k] = Math.max(-1, Math.min(1, +m[k] || 0));
+    if ('b' in m) { pad.b = m.b & 63; tekan |= pad.b & ~bLama; bLama = pad.b | (bLama & ~63); } };
+  ws.onclose = (e) => { adaHp = false; nol(); tulisHp(false); jeda('Sambungan ke server terputus.'); if (e.code !== 4001) setTimeout(sambung, 1500); else { $('hpStatus').textContent = 'Game dibuka di tab lain'; $('hpInfo').textContent = 'Tutup tab ini'; } };
+}
 $('tap').onclick = () => { suara.mulai(); if (state !== 'menu') return; if (nama && adaHp) baru(); else bukaMain(true); }; $('tutup').onclick = () => bukaMain(false);
 $('gir').onclick = () => { suara.mulai(); bukaAtur(true); }; $('aTutup').onclick = () => bukaAtur(false); for (const k of ['musik', 'suara', 'ringan']) $('a-' + k).onclick = () => { PILIHAN[k] = !PILIHAN[k]; try { localStorage.setItem('kesbor-atur', JSON.stringify(PILIHAN)); } catch {} terapkan(); };
 $('a-penuh').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); addEventListener('fullscreenchange', terapkan);
