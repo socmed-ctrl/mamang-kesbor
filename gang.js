@@ -7,6 +7,7 @@ import { MEDAN } from './medan.js';
 import { angin, tanam } from './tanaman.js';
 import { gambarRintang } from './rintang.js';
 import { TEMA, TULIS, buatCuaca } from './tema.js';
+import { pasangSpanduk } from './spanduk.js';
 const warna = new THREE.Color(), m4 = new THREE.Matrix4(), O = new THREE.Object3D(), nada = (r, g, b) => new THREE.Color(r, g, b);
 const KOTAK = new THREE.BoxGeometry(1, 1, 1), TABUNG = new THREE.CylinderGeometry(1, 1, 1, 18), BOLA = new THREE.SphereGeometry(1, 16, 12), RODA = new THREE.TorusGeometry(0.27, 0.05, 8, 22).rotateY(Math.PI / 2);
 let M;
@@ -133,7 +134,7 @@ export function buatGang(D) {
   }
 
   // Terpal melintang gang, dan tiga daerah ramai: pasar, tenda kondangan, bazar.
-  const terpal = (a, z, h, c, kendur = 0.32) => { const n = 5, g0 = []; for (let i = 0; i < n; i++) { const u0 = -w - 0.5 + (2 * w + 1) * i / n, u1 = -w - 0.5 + (2 * w + 1) * (i + 1) / n, y = (q) => h - Math.sin(Math.PI * q / n) * kendur, P = (s, x, q) => D.dunia(s, x, D.e(s) + q), A0 = P(a, u0, y(i)), A1 = P(a, u1, y(i + 1)), B0 = P(z, u0, y(i)), B1 = P(z, u1, y(i + 1)); g0.push(...A0, ...A1, ...B1, ...A0, ...B1, ...B0); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(g0, 3)); q.computeVertexNormals(); simpan('umbul', q, c, (a + z) / 2); };
+  const teduh = [], terpal = (a, z, h, c, kendur = 0.32) => { teduh.push(z); const n = 5, g0 = []; for (let i = 0; i < n; i++) { const u0 = -w - 0.5 + (2 * w + 1) * i / n, u1 = -w - 0.5 + (2 * w + 1) * (i + 1) / n, y = (q) => h - Math.sin(Math.PI * q / n) * kendur, P = (s, x, q) => D.dunia(s, x, D.e(s) + q), A0 = P(a, u0, y(i)), A1 = P(a, u1, y(i + 1)), B0 = P(z, u0, y(i)), B1 = P(z, u1, y(i + 1)); g0.push(...A0, ...A1, ...B1, ...A0, ...B1, ...B0); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(g0, 3)); q.computeVertexNormals(); simpan('umbul', q, c, (a + z) / 2); };
   for (const b of D.bagian) {
     if (b.jenis === 'pasar') for (let s = b.s0, i = 0; s < b.s1; s += 2.7, i++) { if (i % 4 !== 3) terpal(s, s + 2.5, ant(3.0, 3.5), [0x2a6fc0, 0xe07a2a, 0x3a9a5a, 0xd84a4a, 0xe8d8b0][Math.floor(r() * 5)]); benda('lampu', BOLA, letakM(s + 1.2, 0, 0), nada(7, 5.4, 3).multiplyScalar(0.3 + S.lampu * 0.7), s, 0, 2.62, 0, 0.07); benda('polos', KOTAK, letakM(s + 1.2, 0, 0), 0x1a1b20, s, 0, 2.85, 0, 0.015, 0.4, 0.015); }
     if (b.jenis === 'tenda') { const [c1, c2] = [[0xf6d98a, 0xffffff], [0xf0a8bc, 0xffffff], [0xd8232a, 0xf6d98a]][L.no % 3]; lentur('kain', b.s0, b.s1, -1.05, 1.05, 0.016, -0.02, 0xa81c30, 2, 'a', 0.8); for (let s = b.s0, i = 0; s < b.s1 - 0.5; s += 1.5, i++) { terpal(s, s + 1.5, 3.7, i % 2 ? c1 : c2, -0.75); for (const k of [-1, 1]) { const M0 = letakM(s, k * (w + 0.1), 0); if (i % 2 === 0) { benda('polos', TABUNG, M0, 0xffffff, s, 0, 1.85, 0, 0.07, 3.7, 0.07); for (let j = 0; j < 6; j++) benda('polos', BOLA, M0, j % 2 ? 0xf4a0b8 : 0xffffff, s, -k * 0.05 + Math.sin(j * 2.4) * 0.12, 2.9 + (j % 3) * 0.11, Math.cos(j * 2.4) * 0.12, 0.1); } benda('kain', new THREE.PlaneGeometry(1.5, 0.55, 6, 1), letakM(s + 0.75, k * (w + 0.08), 0), i % 2 ? c1 : c2, s, 0, 3.4, 0, 1, 1, 1, 0, Math.PI / 2); } if (i % 3 === 1) { const M0 = letakM(s, 0, 0); benda('lampu', BOLA, M0, nada(4, 3.2, 2), s, 0, 3.75, 0, 0.13); for (let j = 0; j < 8; j++) benda('kilap', BOLA, M0, 0xf6d98a, s, Math.cos(j * 0.785) * 0.32, 3.62, Math.sin(j * 0.785) * 0.32, 0.05, 0.11, 0.05); } } }
@@ -171,7 +172,7 @@ export function buatGang(D) {
   const seberang = (s, h, f) => { const y = D.e(s); let v; for (let q = 0; q <= 10; q++) { const x = q / 10, n = D.dunia(s, (x * 2 - 1) * (w + 0.5), y + h - Math.sin(Math.PI * x) * 0.35); if (v) kawat.push(...v, ...n); v = n; } f?.(y); };
   const C5 = [0xff7a1f, 0x2f8fe0, 0xffd021, 0xe0262e, 0xffffff, 0x35a06a];
   if (X.kusut) for (let n = 0; n < X.kusut; n++) for (let i = 0; i + 1 < TIANG.length; i++) for (let m = 0; m < 5; m++) { const [s0, k0] = TIANG[i], [s1, k1] = TIANG[i + 1], y0 = ant(4.6, 7), y1 = ant(4.6, 7), o = ant(-1, 1), sg = ant(0.4, 1.7); let v; for (let q = 0; q <= 8; q++) { const f = q / 8, n2 = D.dunia(s0 + (s1 - s0) * f, (k0 + (k1 - k0) * f) * (w + 0.2) + o * Math.sin(Math.PI * f), D.e(s0) * (1 - f) + D.e(s1) * f + y0 + (y1 - y0) * f - Math.sin(Math.PI * f) * sg); if (v) kawat.push(...v, ...n2); v = n2; } }
-  for (let s = 12; s < ujung - 8; s += ant(5.5, 10)) {
+  const gantung = []; for (let s = 12; s < ujung - 8; s += ant(5.5, 10)) { gantung.push(s);
     if (daerah(s, 1.5) || s > D.finis - 9 && s < D.finis + 27) continue; const t = muka(s), h = t ? t + 4.4 : 4.9, M0 = letakM(s, 0, 0); let x = r(), i = 0; while (i < 6 && x > X.atas[i]) x -= X.atas[i++];
     if (i === 0) seberang(s, h, () => { for (let q = 0.06; q < 1; q += 0.085) segitiga(s, 0, 0, 0.4, X.pelangi ? X.dinding[Math.floor(q * 40) % 7] : C5[Math.floor(q * 40) % 6], letakM(s, (q * 2 - 1) * (w + 0.5), h - Math.sin(Math.PI * q) * 0.35, Math.PI / 2)); });
     else if (i === 1) { seberang(s, h); lembar([0, 1, 6, 12, 13, 14][Math.floor(r() * 6)], letakM(s, 0, h - 0.95), s, w * 1.5, w * 0.6); }
@@ -181,6 +182,15 @@ export function buatGang(D) {
     else if (i === 5 && !t) terpal(s, s + ant(2.4, 4), 3.5, (X.terpal || [0x2a6fc0, 0xe07a2a, 0x3a9a5a, 0xd8d0c0])[Math.floor(r() * (X.terpal ? 3 : 4))]);
   }
   const papanDinding = []; for (let s = 14; s < ujung - 10; s += ant(6, 11)) { const k = r() < 0.5 ? 1 : -1; if (adaAtas(s) || daerah(s) || potongan.some((l) => s > l.s0 - 6 && s < l.s1 + 3)) continue; lembar([2, 4, 5, 7, 8, 0, 12, 11, 14][Math.floor(r() * 9)], letakM(s, k * (w + 0.6), 0), s, ant(1.5, 2), ant(0.7, 0.85), 0, ant(1.25, 1.5), 0, -k * Math.PI / 2); papanDinding.push([s, k]); }
+  // Spanduk merek di sela hiasan yang sudah ada: melintang di atas gang dan menempel di tembok. Hanya hiasan, dan tidak memakai acakan level.
+  W.spanduk = [];
+  for (let s = 16, lalu = -99, kiri = 1, dinding = 0; s < D.finis - 10; s += 0.5) {
+    if (daerah(s, 2)) continue; const t = muka(s);
+    const terbuka = teduh.every((z) => z < s - 9 || z > s + 4) && [2, 4, 6, 8, 10].every((d) => muka(s - d) === t); // dari 10 m sebelumnya tidak tertutup terpal atau rumah
+    if (s - lalu >= 34 && terbuka && gantung.every((q) => Math.abs(q - s) > 2.4)) { const h = t ? t + 4.4 : 4.9; seberang(s, h); W.spanduk.push({ s, lintang: true, dua: true, m: letakM(s, 0, h - 0.95), w: w * 1.8, h: w * 0.45, tinggi: h - 0.95 }); lalu = s; dinding = 0; }
+    else if (!dinding && s - lalu > 12 && !t && papanDinding.every(([q]) => Math.abs(q - s) > 2.6) && potongan.every((l) => s < l.s0 - 5 || s > l.s1 + 3)) { W.spanduk.push({ s, m: letakM(s, kiri * (w + 0.56), 1.45, -kiri * Math.PI / 2), w: 2.6, h: 0.65, tinggi: 1.45 }); kiri = -kiri; dinding = 1; }
+  }
+  pasangSpanduk(g, W.spanduk, L.no, S.lampu || 0);
   { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(kawat, 3)); const m = new THREE.LineSegments(q, new THREE.LineBasicMaterial({ color: 0x15161a })); m.frustumCulled = false; g.add(m); }
   // Isi dinding dan got, menurut tema; warga berdiri di got supaya tidak menghalangi.
   const SISI = {
