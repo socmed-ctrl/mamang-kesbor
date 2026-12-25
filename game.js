@@ -213,7 +213,7 @@ let ruang = sessionStorage.getItem('ruang'), ws, adaHp = false;
 if (!/^[a-z0-9]{10}$/.test(ruang || '')) { ruang = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); sessionStorage.setItem('ruang', ruang); }
 const kirim = (o) => { if (ws?.readyState === 1 && adaHp) ws.send(JSON.stringify(o)); }, getar = (g) => kirim({ getar: g }), nol = () => Object.assign(pad, { x: 0, y: 0, cx: 0, cy: 0, b: 0 });
 function tulisHp(server = true) { $('kartu').classList.toggle('ok', adaHp);  $('ajakan').textContent = 'Siapa namamu?'; $('terbaik').textContent = angka(terbaik()); }
-function sambung() {} // versi publik: tanpa stik HP
+function sambung() { document.getElementById('unduh')?.remove(); } // versi publik: tanpa stik HP
 $('tap').onclick = () => { suara.mulai(); if (state !== 'menu') return; if (nama && adaHp) baru(); else bukaMain(true); }; $('tutup').onclick = () => bukaMain(false);
 $('gir').onclick = () => { suara.mulai(); bukaAtur(true); }; $('aTutup').onclick = () => bukaAtur(false); for (const k of ['musik', 'suara', 'ringan']) $('a-' + k).onclick = () => { PILIHAN[k] = !PILIHAN[k]; try { localStorage.setItem('kesbor-atur', JSON.stringify(PILIHAN)); } catch {} terapkan(); };
 $('a-penuh').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); addEventListener('fullscreenchange', terapkan);
