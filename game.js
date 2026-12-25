@@ -50,12 +50,12 @@ function tulisKombo(cara = '') { teks.kombo(kombo, angka(nilai), cara); }
 function tambah(n, v) { if (n) { kombo.push(n); } nilai += v; komboT = 1.1; tulisKombo(); }
 function bankir() { if (!kombo.length) return; const v = nilai * kombo.length; skor += v; if (v >= 500) { suara.bunyi('kombo'); teks.cap(angka(v), v >= 3000 ? 'Gila!' : v >= 1200 ? 'Mantap!' : ''); } teks.denyut($('nilai')); kombo = []; nilai = 0; tulisKombo(); }
 function ganti(s) {
-  state = s; tunda = 0.35; document.body.classList.toggle('main', s !== 'menu'); document.body.classList.toggle('jeda', s === 'jeda'); $('menu').classList.toggle('buka', s === 'menu'); $('panel').classList.toggle('buka', ['jeda', 'gagal', 'selesai', 'tamat'].includes(s)); suara.main(s, LEVEL[level].tema);
+  state = s; if (s === 'tamat') window.hitung?.('tamat'); tunda = 0.35; document.body.classList.toggle('main', s !== 'menu'); document.body.classList.toggle('jeda', s === 'jeda'); $('menu').classList.toggle('buka', s === 'menu'); $('panel').classList.toggle('buka', ['jeda', 'gagal', 'selesai', 'tamat'].includes(s)); suara.main(s, LEVEL[level].tema);
   if (s !== 'main') suara.gelinding(0, false, false);
   kirim({ info: { menu: 'OLLIE untuk mulai', main: LEVEL[level].nama, jeda: 'OLLIE untuk lanjut', gagal: 'OLLIE untuk ulang', selesai: 'OLLIE untuk lanjut', tamat: 'OLLIE ke menu' }[s], menu: s === 'menu' ? 1 : 0, nama });
 }
 function panel(j, x, a) { teks.bersih(); teks.huruf($('pJudul'), j, 'jatuh'); $('pTeks').textContent = x; $('pAksi').textContent = a; }
-function mulai() { suara.mulai(); ulang(); ganti('main'); kabar(LEVEL[level].nama, `Level ${level + 1}${level ? '' : '. Tahan lalu lepas OLLIE untuk meloncat'}`, 3000, 'jatuh', true); }
+function mulai() { window.hitung?.('level', level + 1); suara.mulai(); ulang(); ganti('main'); kabar(LEVEL[level].nama, `Level ${level + 1}${level ? '' : '. Tahan lalu lepas OLLIE untuk meloncat'}`, 3000, 'jatuh', true); }
 function jeda(x = '') { if (state !== 'main') return; panel('Jeda', x, 'OLLIE lanjut, ULANG kembali ke menu'); ganti('jeda'); }
 const terbaik = () => { try { return Math.max(+localStorage.getItem('skate-total') || 0, ...LEVEL.map((_, l) => rekor(l))); } catch { return 0; } };
 function selesai() {
@@ -215,7 +215,7 @@ const kirim = (o) => { if (ws?.readyState === 1 && adaHp) ws.send(JSON.stringify
 function tulisHp(server = true) { $('kartu').classList.toggle('ok', adaHp); $('hpStatus').textContent = adaHp ? 'Stik tersambung' : server ? 'Pindai dengan HP' : 'Server mati'; $('hpInfo').textContent = adaHp ? 'Isi nama, lalu tekan OLLIE' : server ? 'Arahkan kamera HP ke QR ini' : ''; $('ajakan').textContent = 'Siapa namamu?'; $('terbaik').textContent = angka(terbaik()); }
 function sambung() {
   document.getElementById('unduh')?.remove(); ws = window.stikHp = new Sambungan('game', ruang); ws.onrelay = (ada) => $('kartu').classList.toggle('hp', ada || adaHp); ws.onopen = () => { $('qr').src = gambarQr(new URL('stik.html?r=' + ruang, location.href).href.replace(/\?uji$/, '')); tulisHp(); };
-  ws.onmessage = (e) => { const m = JSON.parse(e.data);
+  ws.onmessage = (e) => { window.hitung?.('gerak', e.data); const m = JSON.parse(e.data);
     if ('nama' in m) { if (state === 'menu') { isiNama(m.nama, true); if (m.mulai) baru(); } return; }
     if ('pad' in m) { const dulu = adaHp; adaHp = !!m.pad; nol(); tulisHp(); if (dulu && !adaHp) jeda('Stik HP terputus. Buka lagi halamannya di HP.'); if (adaHp && !dulu) { suara.bunyi('titik'); kirim({ info: state === 'menu' ? 'OLLIE untuk mulai' : 'Tersambung', menu: state === 'menu' ? 1 : 0, nama }); } } else for (const k of ['x', 'y', 'cx', 'cy']) pad[k] = Math.max(-1, Math.min(1, +m[k] || 0));
     if ('b' in m) { pad.b = m.b & 63; tekan |= pad.b & ~bLama; bLama = pad.b | (bLama & ~63); } };
